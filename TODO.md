@@ -1,7 +1,12 @@
-- [x] Update backend/routes/requests.js to emit 'newRequest' to 'admins' room
-- [x] Update backend/routes/requests.js to emit 'requestUpdated' to 'admins' room
-- [x] Update backend/server.js to emit 'bookReturnedAdmin' to 'admins' room
-- [x] Remove unused socket.on('newRequest') in server.js
-- [x] Use .toObject() for request objects in emits
-- [x] Change emits to targeted rooms
-- [ ] Test the real-time functionality
+# TODO: Add Delete Option for Book History in Student Side
+
+## Backend Changes
+- [x] Add DELETE route in `backend/routes/auth.js` to remove a specific history item by `bookId` for the authenticated user.
+
+## Frontend Changes
+- [x] Add `handleDeleteHistory` function in `src/contexts/LibraryContext.jsx` to call the new API and update the user data.
+- [x] Modify `src/components/student/StudentBorrowHistory.jsx` to include a delete button for each history item, with confirmation prompt.
+
+## Testing
+- [ ] Test the delete functionality to ensure history items are removed correctly.
+- [ ] Verify error handling for cases like invalid bookId or unauthorized access.

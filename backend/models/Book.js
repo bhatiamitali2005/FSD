@@ -29,6 +29,16 @@ const BookSchema = new mongoose.Schema({
         type: String,
         required: false,
         trim: true
+    },
+    isbn: {
+        type: String,
+        required: false,
+        trim: true
+    },
+    description: {
+        type: String,
+        required: false,
+        trim: true
     }
 });
 

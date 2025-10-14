@@ -111,4 +111,42 @@ router.put('/:id', async (req, res) => {
   }
 });
 
+// @route   DELETE api/auth/history/:bookId
+// @desc    Delete a specific history item for the authenticated user
+router.delete('/history/:bookId', async (req, res) => {
+  const token = req.header('Authorization')?.replace('Bearer ', '');
+  if (!token) {
+    return res.status(401).json({ message: 'No token, authorization denied' });
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+  } catch (error) {
+    return res.status(401).json({ message: 'Invalid token' });
+  }
+
+  try {
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Check if the history item exists
+    const historyIndex = user.history.findIndex(h => h.bookId.toString() === req.params.bookId);
+    if (historyIndex === -1) {
+      return res.status(404).json({ message: 'History item not found' });
+    }
+
+    // Filter out the history item with the matching bookId
+    user.history.splice(historyIndex, 1);
+    await user.save();
+
+    res.status(200).json({ message: 'History item deleted successfully', user });
+  } catch (error) {
+    console.error('Delete history error:', error);
+    res.status(500).json({ message: 'Server error while deleting history item' });
+  }
+});
+
 module.exports = router;

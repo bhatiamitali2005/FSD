@@ -60,7 +60,11 @@ io.on('connection', (socket) => {
 
   socket.on('bookReturnedAdmin', (data) => {
     console.log('Received bookReturnedAdmin from client:', data);
-    io.emit('bookReturnedAdmin', data);
+    io.to('admins').emit('bookReturnedAdmin', data);
+  });
+
+  socket.on('bookRemoved', (data) => {
+    io.emit('bookRemoved', data);
   });
 
   socket.on('disconnect', () => {

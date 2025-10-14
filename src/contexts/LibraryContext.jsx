@@ -382,6 +382,25 @@ export const LibraryProvider = ({ children }) => {
 
   const handleAddBook = async (bookData) => {
     try {
+      // Auto-fetch cover if not provided and ISBN exists
+      if (!bookData.cover && bookData.isbn) {
+        try {
+          const response = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${bookData.isbn}&format=json`);
+          const data = await response.json();
+          const key = `ISBN:${bookData.isbn}`;
+          if (data[key] && data[key].thumbnail_url) {
+            bookData.cover = data[key].thumbnail_url;
+          }
+        } catch (fetchError) {
+          console.warn('Failed to fetch book cover:', fetchError);
+        }
+      }
+
+      // Fallback to placeholder if still no cover
+      if (!bookData.cover) {
+        bookData.cover = 'https://via.placeholder.com/200x300?text=No+Cover';
+      }
+
       const response = await fetch(`${API_URL}/books`, {
         method: 'POST',
         headers: getHeaders(),
@@ -390,6 +409,7 @@ export const LibraryProvider = ({ children }) => {
       const data = await response.json();
       if (response.ok) {
         showNotification('Book added successfully!');
+        await fetchInitialData();
         setCurrentPage('adminBookList');
       } else {
         showNotification(data.message, 'error');
@@ -424,6 +444,47 @@ export const LibraryProvider = ({ children }) => {
     }
   };
 
+  const handleRemoveBook = async (bookId) => {
+    try {
+      const response = await fetch(`${API_URL}/books/${bookId}`, {
+        method: 'DELETE',
+        headers: getHeaders(),
+      });
+      if (response.ok) {
+        await fetchInitialData();
+        showNotification('Book removed successfully!');
+        if (socket) {
+          socket.emit('bookRemoved', {
+            message: 'A book has been removed from the library.',
+          });
+        }
+      } else {
+        const data = await response.json();
+        showNotification(data.message, 'error');
+      }
+    } catch (error) {
+      showNotification('Failed to remove book. Server error.', 'error');
+    }
+  };
+
+  const handleDeleteHistory = async (bookId) => {
+    try {
+      const response = await fetch(`${API_URL}/auth/history/${bookId}`, {
+        method: 'DELETE',
+        headers: getHeaders(),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setCurrentUser(data.user);
+        showNotification('History item deleted successfully!');
+      } else {
+        showNotification(data.message, 'error');
+      }
+    } catch (error) {
+      showNotification('Failed to delete history item. Server error.', 'error');
+    }
+  };
+
   const getStudentHistory = () => {
     return currentUser ? currentUser.history : [];
   };
@@ -451,6 +512,8 @@ export const LibraryProvider = ({ children }) => {
     handleReturnBook,
     handleAddBook,
     handleUpdateBook,
+    handleRemoveBook,
+    handleDeleteHistory,
     getStudentHistory,
     getStudentBorrowed,
   };
