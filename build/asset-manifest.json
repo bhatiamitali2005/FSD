@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/FSD/static/css/main.97c338f0.css",
+    "main.js": "/FSD/static/js/main.3562ac4c.js",
+    "index.html": "/FSD/index.html",
+    "main.97c338f0.css.map": "/FSD/static/css/main.97c338f0.css.map",
+    "main.3562ac4c.js.map": "/FSD/static/js/main.3562ac4c.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.97c338f0.css",
+    "static/js/main.3562ac4c.js"
+  ]
+}
